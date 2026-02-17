@@ -1,0 +1,13 @@
+{
+  "frontend/src/lib/indexedDb.ts": "Native IndexedDB wrapper implementation without external dependencies, providing typed methods for storing and retrieving periods, settings, and mapping presets.",
+  "frontend/src/features/periods/periodStore.ts": "Period management functions with native UUID generation using crypto API, handling creation, loading, listing, and deletion of loan data periods.",
+  "frontend/src/features/import/excelParser.ts": "Excel file parser that dynamically loads SheetJS library from CDN, providing workbook metadata extraction and sheet data parsing with support for hidden columns and multi-row headers.",
+  "frontend/src/features/import/ImportWizard.tsx": "Multi-step import wizard component managing file upload, sheet selection, field mapping, and validation with progress tracking and error handling.",
+  "frontend/src/features/cleaning/rowClassification.ts": "Row classification utilities to detect and distinguish true loan data rows from non-data rows (headings, totals, separators, blank rows) using normalized text patterns and heuristics.",
+  "frontend/src/features/cleaning/cleaningPipeline.ts": "Data cleaning and validation pipeline that classifies rows, validates data with support for lenient BS date mode, distinguishes blocking issues from warnings using severity levels, and computes comprehensive statistics including separate counts for blocking issues and warnings.",
+  "frontend/src/features/mapping/canonicalFields.ts": "Canonical field definitions for loan data with updated requiredness (overdue_days is now optional) and enhanced aliases for better field matching.",
+  "frontend/src/features/cleaning/ValidationReportScreen.tsx": "Validation report screen with lenient BS date mode toggle (now defaulting to ON), separate tabs for blocking issues and warnings, comprehensive data quality statistics, and updated explanatory text mentioning day=32 acceptance.",
+  "frontend/src/features/import/importSettings.ts": "Import settings helper for offline-only settings during the import flow, now defaulting Lenient BS Date Mode to enabled (true) when no saved setting exists.",
+  "frontend/src/lib/nepalDates/dateParse.ts": "Date parsing utilities with support for BS, AD, and Excel date formats, now with enhanced lenient mode that deterministically accepts and normalizes day=32 BS dates (common in CBS exports) to valid dates with warning metadata.",
+  "frontend/src/features/help/helpContent.ts": "Help content organized into three categories (import, metrics, dates) with sections containing headings and content, now with updated documentation highlighting that Lenient Mode is the default and explicitly documenting day=32 handling behavior."
+}

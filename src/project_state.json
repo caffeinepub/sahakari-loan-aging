@@ -1,0 +1,349 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 11,
+  "summary": "Offline Loan Aging web app for Nepali credit cooperatives: locally process CBS Excel files in-browser, clean/normalize data (incl. Bikram Sambat dates), compute loan aging analytics and risk insights, provide modern dashboards and exports, and comply with Nepal-specific legal/directive requirements—built with React + Tailwind + TypeScript + SheetJS + IndexedDB (optional Electron), optimized for 50k+ records with strong offline security.",
+  "architectural_notes": [
+    "Tech stack: React + Tailwind + TypeScript + SheetJS; offline persistence via IndexedDB; optional Electron wrapper.",
+    "All processing must be local/offline with no external calls; optional local encryption for stored data.",
+    "Target scale: 50k+ records; use optimized computation and virtualized tables.",
+    "Validation/import pipeline should identify and exclude non-loan rows (group headings, totals/subtotals, blank separators) before required-field checks, to prevent false blocking errors from formatted CBS exports.",
+    "Validation rules: blank cells within true loan data rows must be allowed for non-required/optional fields (e.g., overdue interest, overdue days) and should not block period creation; only canonical required fields should trigger blocking errors.",
+    "Introduce a configurable strict-vs-lenient BS date validation/parsing policy (e.g., ‘Trust Excel / Allow non-canonical BS dates’) so users can import CBS files that contain non-standard BS dates without blocking period creation.",
+    "Decision: In Lenient BS Date Mode, accept BS dates with day=32 for any month/year (do not treat as blocking validation error); day-of-month strictness is not important for user compatibility."
+  ],
+  "known_issues": [
+    "Create Period & Continue can remain disabled due to blocking validation errors caused by section headers/totals/blank rows being parsed as data rows (false required-field failures).",
+    "Lenient BS date acceptance still not applied: imports continue using strict BS validation and flag BS dates with day 32 as errors (blocking)."
+  ],
+  "isFixRequest": true,
+  "existing_features": [
+    {
+      "id": "feature-implement-fully-offline-excel-upload-and-parsing-for-cbs-loan-aging-files-using-in-browser-processing-only-including-support-for-merged-cells-hidden-columns-multi-row-headers-and-automatic-header-field-detection",
+      "title": "Implement fully offline Excel upload and parsing for CBS loan-aging files using in-browser processing only, including support for merged cells, hidden columns, multi-row headers, and automatic header/field detection.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-provide-an-intelligent-field-mapping-workflow-that-fuzzily-matches-detected-columns-to-required-canonical-fields-loan-id-member-name-product-code-disbursement-date-maturity-date-installment-amount-outstanding-principal-overdue-days-and-allows-manual-override-and-saving-loading-of-mapping-presets-per-cooperative",
+      "title": "Provide an intelligent field-mapping workflow that fuzzily matches detected columns to required canonical fields (loan_id, member_name, product_code, disbursement_date, maturity_date, installment_amount, outstanding_principal, overdue_days) and allows manual override and saving/loading of mapping presets per cooperative.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-nepal-specific-date-handling-for-all-computations-and-normalization-including-parsing-and-interpreting-bikram-sambat-bs-date-strings-alongside-ad-date-formats-and-correctly-handling-bs-month-length-edge-cases-e-g-months-with-32-days",
+      "title": "Implement Nepal-specific date handling for all computations and normalization, including parsing and interpreting Bikram Sambat (BS) date strings alongside AD date formats, and correctly handling BS month-length edge cases (e.g., months with 32 days).",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-data-cleaning-validation-and-deduplication-pipeline-that-normalizes-numbers-comma-removal-negatives-blanks-trims-text-detects-duplicates-configurable-keys-and-produces-a-validation-report-with-fix-export-options",
+      "title": "Add a data cleaning, validation, and deduplication pipeline that normalizes numbers (comma removal, negatives, blanks), trims text, detects duplicates (configurable keys), and produces a validation report with fix/export options.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-persist-uploads-as-offline-periods-in-indexeddb-raw-file-metadata-cleaned-normalized-dataset-mapping-preset-reference-computed-metrics-and-support-loading-deleting-and-re-computing-a-period-without-re-uploading",
+      "title": "Persist uploads as offline “periods” in IndexedDB (raw file metadata + cleaned normalized dataset + mapping preset reference + computed metrics), and support loading, deleting, and re-computing a period without re-uploading.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-period-to-period-comparison-features-that-compare-the-currently-loaded-period-with-a-selected-previous-period-to-detect-trends-and-patterns-at-both-account-and-portfolio-level-and-generate-explainable-insights",
+      "title": "Implement period-to-period comparison features that compare the currently loaded period with a selected previous period to detect trends and patterns at both account and portfolio level, and generate explainable insights.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-compute-loan-aging-buckets-and-portfolio-analytics-standard-buckets-0-1-30-31-60-61-90-91-180-181-365-365-par-30-par-90-weighted-dpd-portfolio-at-risk-and-top-borrowers-lists-with-drill-down-to-account-level-details",
+      "title": "Compute loan aging buckets and portfolio analytics: standard buckets (0, 1–30, 31–60, 61–90, 91–180, 181–365, 365+), PAR>30, PAR>90, weighted DPD, portfolio at risk %, and top borrowers lists, with drill-down to account-level details.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-a-transparent-risk-scoring-model-using-overdue-status-loan-size-loan-age-behavioral-signals-period-over-period-worsening-improving-and-product-as-inputs-categorize-each-account-into-low-moderate-high-critical-with-explainable-factor-contributions",
+      "title": "Implement a transparent risk scoring model using overdue status, loan size, loan age, behavioral signals (period-over-period worsening/improving), and product as inputs; categorize each account into Low/Moderate/High/Critical with explainable factor contributions.",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-a-modern-responsive-offline-dashboard-ux-including-summary-cards-interactive-charts-a-bucket-heatmap-global-search-and-multi-filters-virtualized-tables-for-50k-records-drill-down-modals-and-clear-progress-indicators-during-import-and-computation",
+      "title": "Build a modern, responsive, offline dashboard UX including: summary cards, interactive charts, a bucket heatmap, global search and multi-filters, virtualized tables for 50k+ records, drill-down modals, and clear progress indicators during import and computation.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-offline-export-features-that-generate-a-excel-exports-for-cleaned-data-and-key-reports-and-b-pdf-exports-for-portfolio-summary-and-aging-distribution-all-generated-locally-in-the-browser-without-external-services",
+      "title": "Implement offline export features that generate (a) Excel exports for cleaned data and key reports, and (b) PDF exports for portfolio summary and aging distribution, all generated locally in the browser without external services.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-an-in-app-compliance-references-section-that-lists-relevant-nepal-legal-regulatory-resources-laws-bylaws-directives-guidelines-as-curated-web-links-with-short-summaries-and-annotates-analytics-insights-where-a-regulatory-concept-is-relevant-as-informational-guidance-not-legal-advice",
+      "title": "Add an in-app “Compliance & References” section that lists relevant Nepal legal/regulatory resources (laws/bylaws/directives/guidelines) as curated web links with short summaries, and annotates analytics/insights where a regulatory concept is relevant (as informational guidance, not legal advice).",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-offline-security-controls-ensure-no-external-api-calls-keep-all-data-local-and-provide-an-optional-local-encryption-setting-for-stored-indexeddb-data-user-supplied-passphrase-with-a-lock-unlock-flow",
+      "title": "Implement offline security controls: ensure no external API calls, keep all data local, and provide an optional local encryption setting for stored IndexedDB data (user-supplied passphrase) with a lock/unlock flow.",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-keep-the-internet-computer-backend-canister-minimal-and-ensure-the-app-does-not-require-backend-storage-or-backend-processing-for-any-uploaded-financial-data-any-backend-endpoints-if-present-must-not-receive-loan-records-by-default",
+      "title": "Keep the Internet Computer backend canister minimal and ensure the app does not require backend storage or backend processing for any uploaded financial data; any backend endpoints (if present) must not receive loan records by default.",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-coherent-professional-visual-theme-for-nepali-cooperative-finance-distinct-color-palette-not-based-on-blue-purple-typography-spacing-and-component-styling-and-apply-it-consistently-across-all-screens-import-mapping-dashboards-drilldowns-exports-compliance",
+      "title": "Create a coherent, professional visual theme for Nepali cooperative finance (distinct color palette not based on blue/purple, typography, spacing, and component styling) and apply it consistently across all screens (import, mapping, dashboards, drilldowns, exports, compliance).",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-local-help-documentation-inside-the-app-explaining-the-import-steps-sheet-selection-mapping-validation-definitions-of-key-metrics-par-30-par-90-weighted-dpd-portfolio-at-risk-and-guidance-on-interpreting-risk-categories",
+      "title": "Add local help/documentation inside the app explaining the import steps (sheet selection, mapping, validation), definitions of key metrics (PAR>30, PAR>90, weighted DPD, portfolio at risk), and guidance on interpreting risk categories.",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-cleaning-validation-pipeline-to-automatically-detect-and-exclude-non-data-rows-e-g-section-group-headings-totals-subtotals-blank-separator-rows-from-required-field-validation-and-from-the-dataset-saved-into-a-period",
+      "title": "Update the cleaning/validation pipeline to automatically detect and exclude non-data rows (e.g., section/group headings, totals/subtotals, blank separator rows) from required-field validation and from the dataset saved into a period.",
+      "reqIds": [
+        "REQ-16"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-enhance-the-validation-report-screen-to-clearly-explain-when-rows-were-auto-skipped-and-why-and-ensure-the-create-period-continue-button-is-disabled-only-when-there-are-blocking-required-field-issues-on-rows-classified-as-true-loan-data-rows",
+      "title": "Enhance the Validation Report screen to clearly explain when rows were auto-skipped and why, and ensure the “Create Period & Continue” button is disabled only when there are blocking required-field issues on rows classified as true loan data rows.",
+      "reqIds": [
+        "REQ-17"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-validation-statistics-so-that-valid-records-reflects-the-number-of-loan-rows-with-zero-blocking-required-field-issues-counted-per-row-rather-than-subtracting-the-number-of-required-field-issues-from-the-number-of-rows",
+      "title": "Fix validation statistics so that “Valid Records” reflects the number of loan rows with zero blocking required-field issues (counted per row), rather than subtracting the number of required-field issues from the number of rows.",
+      "reqIds": [
+        "REQ-18"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-cleaning-validation-pipeline-to-classify-and-exclude-non-loan-rows-e-g-product-headings-totals-subtotals-section-separators-and-fully-blank-rows-so-they-are-not-added-to-the-cleaned-dataset-and-do-not-generate-required-field-validation-issues",
+      "title": "Update the cleaning/validation pipeline to classify and exclude non-loan rows (e.g., product headings, totals/subtotals, section separators, and fully blank rows) so they are not added to the cleaned dataset and do not generate required-field validation issues.",
+      "reqIds": [
+        "REQ-19"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-blank-cells-in-non-required-fields-including-numeric-bucket-columns-and-optional-fields-such-as-overdue-related-amounts-days-are-treated-as-valid-and-do-not-create-validation-issues-or-block-the-import-flow",
+      "title": "Ensure blank cells in non-required fields (including numeric bucket columns and optional fields such as overdue-related amounts/days) are treated as valid and do not create validation issues or block the import flow.",
+      "reqIds": [
+        "REQ-20"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-validation-statistics-so-that-valid-records-equals-the-number-of-true-loan-data-rows-with-zero-blocking-required-field-issues-counted-per-row-and-ensure-total-records-reflects-true-loan-data-rows-with-skipped-rows-reported-separately",
+      "title": "Fix validation statistics so that “Valid Records” equals the number of true loan data rows with zero blocking required-field issues (counted per row), and ensure “Total Records” reflects true loan data rows (with skipped rows reported separately).",
+      "reqIds": [
+        "REQ-21"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-validation-report-screen-to-clearly-show-how-many-rows-were-auto-skipped-and-why-e-g-heading-total-subtotal-blank-separator-and-ensure-create-period-continue-is-disabled-only-when-there-are-blocking-required-field-issues-on-true-loan-data-rows",
+      "title": "Update the Validation Report screen to clearly show how many rows were auto-skipped and why (e.g., Heading, Total/Subtotal, Blank/Separator), and ensure “Create Period & Continue” is disabled only when there are blocking required-field issues on true loan data rows.",
+      "reqIds": [
+        "REQ-22"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-configurable-lenient-bs-date-mode-for-import-validation-so-that-bikram-sambat-bs-date-strings-from-the-excel-file-e-g-2081-02-32-2081-12-31-can-be-accepted-and-not-block-the-import-flow-even-when-they-fail-strict-bs-calendar-validation",
+      "title": "Add a configurable 'Lenient BS Date Mode' for import/validation so that Bikram Sambat (BS) date strings from the Excel file (e.g., \"2081/02/32\", \"2081/12/31\") can be accepted and not block the import flow even when they fail strict BS calendar validation.",
+      "reqIds": [
+        "REQ-23"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-date-parsing-normalization-utilities-to-support-lenient-bs-parsing-when-a-bs-formatted-date-string-is-detected-but-is-not-valid-per-strict-bs-calendar-rules-still-return-a-deterministic-normalized-date-value-using-a-documented-fallback-and-surface-a-non-blocking-warning-that-the-date-was-accepted-leniently",
+      "title": "Update the date parsing/normalization utilities to support lenient BS parsing: when a BS-formatted date string is detected but is not valid per strict BS calendar rules, still return a deterministic normalized Date value (using a documented fallback) and surface a non-blocking warning that the date was accepted leniently.",
+      "reqIds": [
+        "REQ-24"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-cleaning-validation-pipeline-and-validation-report-ui-to-distinguish-blocking-issues-vs-non-blocking-warnings-and-ensure-the-create-period-continue-action-is-disabled-only-for-blocking-issues-after-considering-lenient-bs-date-mode",
+      "title": "Update the cleaning/validation pipeline and Validation Report UI to distinguish blocking issues vs non-blocking warnings, and ensure the 'Create Period & Continue' action is disabled only for blocking issues after considering Lenient BS Date Mode.",
+      "reqIds": [
+        "REQ-25"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-in-app-help-documentation-content-to-explain-strict-vs-lenient-bs-date-handling-what-it-does-when-to-use-it-and-that-it-may-reduce-calendar-accuracy-while-improving-file-compatibility",
+      "title": "Update in-app Help/Documentation content to explain strict vs lenient BS date handling (what it does, when to use it, and that it may reduce calendar accuracy while improving file compatibility).",
+      "reqIds": [
+        "REQ-26"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-bs-date-parsing-normalization-logic-so-that-when-lenient-bs-date-mode-is-enabled-any-bs-formatted-date-with-day-value-32-is-always-accepted-never-returned-as-invalid-null-regardless-of-year-month-and-is-normalized-deterministically-to-a-usable-date-value-without-creating-blocking-validation-issues",
+      "title": "Update the BS date parsing/normalization logic so that, when Lenient BS Date Mode is enabled, any BS-formatted date with day value 32 is always accepted (never returned as invalid/null), regardless of year/month, and is normalized deterministically to a usable Date value without creating blocking validation issues.",
+      "reqIds": [
+        "REQ-27"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-make-lenient-bs-date-mode-enabled-by-default-for-new-users-imports-so-that-bs-dates-containing-day-32-do-not-block-the-import-flow-unless-the-user-explicitly-turns-lenient-mode-off",
+      "title": "Make Lenient BS Date Mode enabled by default for new users/imports so that BS dates containing day 32 do not block the import flow unless the user explicitly turns lenient mode off.",
+      "reqIds": [
+        "REQ-28"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-user-facing-help-documentation-and-the-validation-report-explanatory-text-to-clearly-state-that-in-lenient-bs-date-mode-bs-dates-with-day-32-are-accepted-and-will-be-normalized-with-a-warning-not-blocked",
+      "title": "Update user-facing help/documentation and the Validation Report explanatory text to clearly state that, in Lenient BS Date Mode, BS dates with day 32 are accepted and will be normalized with a warning (not blocked).",
+      "reqIds": [
+        "REQ-29"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Excel upload + parsing: auto-detect headers/merged cells/multi-row headers/hidden columns; intelligent field mapping with fuzzy match + manual mapping; upload progress UI",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Nepali date support: Bikram Sambat parsing/formatting and edge cases (e.g., months with 32 days) for all calculations",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Data cleaning + normalization: numeric/date normalization, comma removal, blanks handling, duplicate detection, and validation reporting",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Period comparison + insights: compare current vs previous uploads, detect trends/patterns, generate account-level and portfolio-level insights",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Loan aging + portfolio analytics: aging buckets (0,1–30,31–60,61–90,91–180,181–365,365+), PAR>30/PAR>90, weighted DPD, portfolio at risk %, top borrowers, drill-down to account level",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Risk scoring + categorization: compute risk score using overdue, loan size, age, behavior, product; categorize Low/Moderate/High/Critical; support drill-down explanations",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Dashboard & UX: responsive offline UI with summary cards, charts/heatmaps, search/filter, drill-down modals, progress indicators",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Exporting: export reports/data to Excel and PDF",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-9",
+      "summary": "Offline-first storage: IndexedDB persistence of uploads/periods/settings; optional encryption; no external calls",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-10",
+      "summary": "Performance for 50k+ records: fast in-browser processing, virtualized tables, optimized data model and computations",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-11",
+      "summary": "Legal & compliance layer: incorporate Nepal laws/bylaws/directives/guidelines into relevant insights and reference links/guides within the app",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-12",
+      "summary": "Optional Electron wrapper for desktop packaging while preserving offline/local processing constraints",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-13",
+      "summary": "Production-ready codebase: clean modular architecture, TypeScript, comments, runnable project setup with no placeholders",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-14",
+      "summary": "Improve import/validation robustness: automatically detect and skip non-data rows (section/group headers, totals/subtotals, blank separator rows) and handle merged/header rows so required-field validation only applies to true loan rows; allow upload to continue when only non-data rows trigger missing required fields",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-15",
+      "summary": "Add a configurable/lenient BS date handling mode to accept Excel-provided date values even when they don’t match strict Bikram Sambat calendar validation (e.g., allow day 32 for any month or treat as raw text), so imports don’t fail on ‘invalid’ BS dates from CBS files",
+      "reqIds": [],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "Sahakari Loan Aging",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

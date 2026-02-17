@@ -1,0 +1,61 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-update-the-bs-date-parsing-normalization-logic-so-that-when-lenient-bs-date-mode-is-enabled-any-bs-formatted-date-with-day-value-32-is-always-accepted-never-returned-as-invalid-null-regardless-of-year-month-and-is-normalized-deterministically-to-a-usable-date-value-without-creating-blocking-validation-issues",
+      "featureTitle": "Update the BS date parsing/normalization logic so that, when Lenient BS Date Mode is enabled, any BS-formatted date with day value 32 is always accepted (never returned as invalid/null), regardless of year/month, and is normalized deterministically to a usable Date value without creating blocking validation issues.",
+      "files": [
+        "frontend/src/lib/nepalDates/dateParse.ts"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-27"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-make-lenient-bs-date-mode-enabled-by-default-for-new-users-imports-so-that-bs-dates-containing-day-32-do-not-block-the-import-flow-unless-the-user-explicitly-turns-lenient-mode-off",
+      "featureTitle": "Make Lenient BS Date Mode enabled by default for new users/imports so that BS dates containing day 32 do not block the import flow unless the user explicitly turns lenient mode off.",
+      "files": [
+        "frontend/src/features/cleaning/ValidationReportScreen.tsx",
+        "frontend/src/features/import/importSettings.ts"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-28"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-update-user-facing-help-documentation-and-the-validation-report-explanatory-text-to-clearly-state-that-in-lenient-bs-date-mode-bs-dates-with-day-32-are-accepted-and-will-be-normalized-with-a-warning-not-blocked",
+      "featureTitle": "Update user-facing help/documentation and the Validation Report explanatory text to clearly state that, in Lenient BS Date Mode, BS dates with day 32 are accepted and will be normalized with a warning (not blocked).",
+      "files": [
+        "frontend/src/features/cleaning/ValidationReportScreen.tsx",
+        "frontend/src/features/help/helpContent.ts"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-29"
+      ],
+      "confidence": "high"
+    }
+  ]
+}

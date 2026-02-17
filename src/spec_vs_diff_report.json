@@ -1,0 +1,17 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-17T18:05:09.891Z",
+  "summary": "Diff implements lenient BS date handling for day=32 with deterministic normalization, adds offline-only persisted setting defaulting Lenient BS Date Mode to ON, wires the toggle into Validation Report validation flow, and updates help/validation text (per file summaries). No clear unrequested features or missing REQ items found based on provided diff summary.",
+  "missing_requirements": [],
+  "hallucinated_features": [],
+  "confidence": 0.74,
+  "changed_files": [
+    "frontend-file-summaries.txt",
+    "frontend/src/features/cleaning/ValidationReportScreen.tsx",
+    "frontend/src/features/help/helpContent.ts",
+    "frontend/src/features/import/importSettings.ts",
+    "frontend/src/lib/nepalDates/dateParse.ts",
+    "project_state.json"
+  ]
+}

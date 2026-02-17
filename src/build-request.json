@@ -1,0 +1,84 @@
+{
+  "kind": "build_request",
+  "title": "Always accept BS dates with day 32 during import (non-blocking)",
+  "projectName": "CBS Loan Aging",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-27",
+      "text": "Update the BS date parsing/normalization logic so that, when Lenient BS Date Mode is enabled, any BS-formatted date with day value 32 is always accepted (never returned as invalid/null), regardless of year/month, and is normalized deterministically to a usable Date value without creating blocking validation issues.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-user-1"
+        ],
+        "quotes": [
+          "make it accept the value of day is 32 in every year every month this way is better,  day is not major isse for me,"
+        ]
+      },
+      "acceptanceCriteria": [
+        "With Lenient BS Date Mode enabled, inputs like \"2081/02/32\" and \"2081-12-32\" produce ParsedDate.normalized != null and ParsedDate.lenientlyAccepted === true.",
+        "No blocking validation issues are produced for BS dates whose only problem is day=32 when Lenient BS Date Mode is enabled (they may produce warnings).",
+        "The normalization behavior for day=32 is deterministic (the same input always produces the same normalized Date output)."
+      ]
+    },
+    {
+      "id": "REQ-28",
+      "text": "Make Lenient BS Date Mode enabled by default for new users/imports so that BS dates containing day 32 do not block the import flow unless the user explicitly turns lenient mode off.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-user-1"
+        ],
+        "quotes": [
+          "make it accept the value of day is 32 in every year every month this way is better,  day is not major isse for me,"
+        ]
+      },
+      "acceptanceCriteria": [
+        "On first load (no saved setting), the Validation Report screen shows Lenient BS Date Mode toggled ON.",
+        "With default settings, importing a file containing BS dates with day 32 does not block “Create Period & Continue” due to those dates."
+      ]
+    },
+    {
+      "id": "REQ-29",
+      "text": "Update user-facing help/documentation and the Validation Report explanatory text to clearly state that, in Lenient BS Date Mode, BS dates with day 32 are accepted and will be normalized with a warning (not blocked).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-user-1"
+        ],
+        "quotes": [
+          "make it accept the value of day is 32 in every year every month this way is better,  day is not major isse for me,"
+        ]
+      },
+      "acceptanceCriteria": [
+        "The Help page \"Nepali Date (Bikram Sambat) Handling\" section mentions that day 32 values from CBS exports are accepted in Lenient mode and become warnings rather than blocking issues.",
+        "The Validation Report screen description of Lenient BS Date Mode explicitly mentions that day 32 is accepted (non-blocking) when Lenient mode is enabled."
+      ]
+    }
+  ],
+  "constraints": [
+    "Do not send uploaded Excel data or parsed loan records to the backend; all parsing/validation remains in-browser/offline.",
+    "Do not edit any files under frontend/src/components/ui (Shadcn components are read-only).",
+    "Keep the Internet Computer backend canister minimal; no new backend storage or processing for uploaded financial data."
+  ],
+  "nonGoals": [
+    "Do not change portfolio analytics, risk scoring, or aging bucket computation logic.",
+    "Do not implement any external calendar/validation API or online date validation.",
+    "Do not add new authentication methods beyond existing Internet Identity integration."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  },
+  "userProfileUpdate": {
+    "goalsToAdd": [],
+    "goalsToRemove": [],
+    "preferencesToAdd": [],
+    "preferencesToRemove": [],
+    "miscToAdd": [],
+    "miscToRemove": [],
+    "fieldsToSet": {},
+    "fieldsToDelete": []
+  }
+}

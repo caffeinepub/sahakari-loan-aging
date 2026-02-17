@@ -1,0 +1,68 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Lenient BS parsing: always accept day=32 (non-blocking) and enable by default",
+  "requirements": [
+    {
+      "id": "REQ-27",
+      "summary": "In Lenient BS Date Mode, always accept BS dates with day=32 and deterministically normalize them to a usable Date without creating blocking validation.",
+      "acceptanceCriteria": [
+        "With Lenient BS Date Mode enabled, inputs like \"2081/02/32\" and \"2081-12-32\" produce ParsedDate.normalized != null and ParsedDate.lenientlyAccepted === true.",
+        "No blocking validation issues are produced for BS dates whose only problem is day=32 when Lenient BS Date Mode is enabled (they may produce warnings).",
+        "The normalization behavior for day=32 is deterministic (the same input always produces the same normalized Date output)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/lib/nepalDates/dateParse.ts",
+          "operation": "modify",
+          "description": "Update BS parsing/normalization so that when lenientBSMode is enabled and the parsed BS day is exactly 32, it is always treated as lenientlyAccepted and normalized to a deterministic Date (e.g., normalize day=32 to a stable, valid day such as the month’s last valid BS day after clamping month to 1–12 as needed), ensuring normalized is never null and never triggers blocking validation for the day=32 case."
+        },
+        {
+          "path": "frontend/src/features/cleaning/cleaningPipeline.ts",
+          "operation": "modify",
+          "description": "Ensure the validation pipeline continues to treat parseDate(...).lenientlyAccepted dates as warnings only (non-blocking), and confirm that the day=32 lenient acceptance path cannot create blocking issues when the normalized Date is present."
+        }
+      ]
+    },
+    {
+      "id": "REQ-28",
+      "summary": "Enable Lenient BS Date Mode by default on first load so day=32 BS dates don’t block import unless the user turns lenient mode off.",
+      "acceptanceCriteria": [
+        "On first load (no saved setting), the Validation Report screen shows Lenient BS Date Mode toggled ON.",
+        "With default settings, importing a file containing BS dates with day 32 does not block “Create Period & Continue” due to those dates."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/import/importSettings.ts",
+          "operation": "modify",
+          "description": "Change the default behavior for getLenientBSDateMode() so that when there is no saved setting (or IndexedDB access fails), Lenient BS Date Mode defaults to enabled (true), preserving offline-only storage behavior."
+        },
+        {
+          "path": "frontend/src/features/cleaning/ValidationReportScreen.tsx",
+          "operation": "modify",
+          "description": "Adjust initial UI state/loading so that on first load (no saved setting) the Lenient BS Date Mode toggle renders as ON, and the validation run uses the default-on setting; keep using the existing shadcn-ui Switch/Alert components without modifying frontend/src/components/ui (Verify the component's usage instructions before implementing.)"
+        }
+      ]
+    },
+    {
+      "id": "REQ-29",
+      "summary": "Update Help and Validation Report explanatory text to document that Lenient mode accepts day=32 with warnings and normalizes it (non-blocking).",
+      "acceptanceCriteria": [
+        "The Help page \"Nepali Date (Bikram Sambat) Handling\" section mentions that day 32 values from CBS exports are accepted in Lenient mode and become warnings rather than blocking issues.",
+        "The Validation Report screen description of Lenient BS Date Mode explicitly mentions that day 32 is accepted (non-blocking) when Lenient mode is enabled."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/help/helpContent.ts",
+          "operation": "modify",
+          "description": "Update the \"Nepali Date (Bikram Sambat) Handling\" help copy to explicitly state that in Lenient BS Date Mode, BS dates with day=32 (common in CBS exports) are accepted, normalized deterministically, and reported as warnings rather than blocking issues."
+        },
+        {
+          "path": "frontend/src/features/cleaning/ValidationReportScreen.tsx",
+          "operation": "modify",
+          "description": "Revise the Lenient BS Date Mode explanatory text to explicitly call out day=32 acceptance as non-blocking (warning-only) and briefly describe the deterministic normalization behavior; keep using existing shadcn-ui typography/Alert components (Verify the component's usage instructions before implementing.)"
+        }
+      ]
+    }
+  ]
+}

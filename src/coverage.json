@@ -1,0 +1,67 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-17T18:05:09.895Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 3,
+    "implemented": 3,
+    "items": [
+      {
+        "id": "REQ-27",
+        "summary": "Update the BS date parsing/normalization logic so that, when Lenient BS Date Mode is enabled, any BS-formatted date with day value 32 is always accepted (never returned as invalid/null), regardless of year/month, and is normalized deterministically to a usable Date value without creating blocking validation issues.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/lib/nepalDates/dateParse.ts",
+          "frontend/src/features/cleaning/cleaningPipeline.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/lib/nepalDates/dateParse.ts"
+        ]
+      },
+      {
+        "id": "REQ-28",
+        "summary": "Make Lenient BS Date Mode enabled by default for new users/imports so that BS dates containing day 32 do not block the import flow unless the user explicitly turns lenient mode off.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/features/import/importSettings.ts",
+          "frontend/src/features/cleaning/ValidationReportScreen.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/features/import/importSettings.ts",
+          "frontend/src/features/cleaning/ValidationReportScreen.tsx"
+        ]
+      },
+      {
+        "id": "REQ-29",
+        "summary": "Update user-facing help/documentation and the Validation Report explanatory text to clearly state that, in Lenient BS Date Mode, BS dates with day 32 are accepted and will be normalized with a warning (not blocked).",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/features/help/helpContent.ts",
+          "frontend/src/features/cleaning/ValidationReportScreen.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/features/help/helpContent.ts",
+          "frontend/src/features/cleaning/ValidationReportScreen.tsx"
+        ]
+      }
+    ]
+  },
+  "changedFiles": [
+    "build-request.json",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/src/features/cleaning/ValidationReportScreen.tsx",
+    "frontend/src/features/help/helpContent.ts",
+    "frontend/src/features/import/importSettings.ts",
+    "frontend/src/lib/nepalDates/dateParse.ts",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}
