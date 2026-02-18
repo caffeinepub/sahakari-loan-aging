@@ -104,4 +104,49 @@ export const HELP_CONTENT = {
       },
     ],
   },
+  followup: {
+    title: 'Follow-up Workflow',
+    sections: [
+      {
+        heading: 'Overview',
+        content:
+          'The Follow-up feature helps you manage collections tasks and track high-risk loans requiring immediate attention. Create follow-up items from the Dashboard, set statuses and due dates, log activities, and receive guidance on next steps based on aging severity.',
+      },
+      {
+        heading: 'Creating Follow-ups',
+        content:
+          'From the Dashboard "Top Borrowers" section, click the "Follow-up" button next to any loan to add it to your queue. The system automatically pre-fills loan details including member name, loan ID, outstanding principal, overdue days, and product code. Duplicate detection prevents creating multiple follow-ups for the same loan in the same period.',
+      },
+      {
+        heading: 'Follow-up Statuses',
+        content:
+          'Track progress with five statuses: New (just created), In Progress (actively working on it), Promised to Pay (borrower committed to payment), Escalated (requires management attention), and Closed (resolved or completed). Update status as you work through each case.',
+      },
+      {
+        heading: 'Queue Management',
+        content:
+          'Filter follow-ups by status, search by member name or loan ID, and sort by due date (soonest first) or severity (highest overdue days and principal first). The queue shows key information at a glance including outstanding amount, overdue days, risk category, and next action.',
+      },
+      {
+        heading: 'Activity Logging',
+        content:
+          'Document every interaction with borrowers in the activity log. Record phone calls, meetings, letters sent, and payment promises. Each entry is timestamped automatically. This creates an audit trail and helps team members understand the case history.',
+      },
+      {
+        heading: 'Due Dates and Reminders',
+        content:
+          'Set due dates for follow-up actions to stay organized. Overdue items are highlighted in red in the queue. All reminders are on-screen only within the app—no external notifications or emails are sent to maintain privacy and offline operation.',
+      },
+      {
+        heading: 'Suggested Next Steps',
+        content:
+          'The Follow-up page includes general guidance based on aging severity: 1-30 days (friendly reminders), 31-60 days (in-person meetings), 61-90 days (formal notices and escalation), 90+ days (legal proceedings). This guidance is informational only and does not constitute legal advice—always follow your institution\'s policies.',
+      },
+      {
+        heading: 'Local Storage',
+        content:
+          'All follow-up data is stored locally in your browser\'s IndexedDB alongside loan data. No data is sent to external servers. Follow-ups persist across sessions and are protected by the same encryption settings as your loan data. Clearing browser data will remove all follow-ups.',
+      },
+    ],
+  },
 };

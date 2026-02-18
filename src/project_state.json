@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "projectStateVersion": 11,
+  "projectStateVersion": 13,
   "summary": "Offline Loan Aging web app for Nepali credit cooperatives: locally process CBS Excel files in-browser, clean/normalize data (incl. Bikram Sambat dates), compute loan aging analytics and risk insights, provide modern dashboards and exports, and comply with Nepal-specific legal/directive requirements—built with React + Tailwind + TypeScript + SheetJS + IndexedDB (optional Electron), optimized for 50k+ records with strong offline security.",
   "architectural_notes": [
     "Tech stack: React + Tailwind + TypeScript + SheetJS; offline persistence via IndexedDB; optional Electron wrapper.",
@@ -15,7 +15,7 @@
     "Create Period & Continue can remain disabled due to blocking validation errors caused by section headers/totals/blank rows being parsed as data rows (false required-field failures).",
     "Lenient BS date acceptance still not applied: imports continue using strict BS validation and flag BS dates with day 32 as errors (blocking)."
   ],
-  "isFixRequest": true,
+  "isFixRequest": false,
   "existing_features": [
     {
       "id": "feature-implement-fully-offline-excel-upload-and-parsing-for-cbs-loan-aging-files-using-in-browser-processing-only-including-support-for-merged-cells-hidden-columns-multi-row-headers-and-automatic-header-field-detection",
@@ -248,6 +248,62 @@
         "REQ-29"
       ],
       "version": 1
+    },
+    {
+      "id": "feature-add-a-new-in-app-follow-up-view-that-provides-an-operational-workflow-queue-next-actions-for-loans-with-risky-skyrocketing-aging-not-just-analytics",
+      "title": "Add a new in-app Follow-up view that provides an operational workflow (queue + next actions) for loans with risky/skyrocketing aging, not just analytics.",
+      "reqIds": [
+        "REQ-30"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-an-offline-follow-up-queue-ui-that-lists-follow-up-items-with-sorting-and-filtering-for-daily-collections-work",
+      "title": "Implement an offline Follow-up Queue UI that lists follow-up items with sorting and filtering for daily collections work.",
+      "reqIds": [
+        "REQ-31"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-allow-creating-follow-up-items-directly-from-existing-analytics-surfaces-at-minimum-from-the-dashboard-s-top-borrowers-list-so-users-can-convert-insights-into-tasks",
+      "title": "Allow creating follow-up items directly from existing analytics surfaces (at minimum from the Dashboard’s Top Borrowers list) so users can convert insights into tasks.",
+      "reqIds": [
+        "REQ-32"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-define-and-persist-follow-up-items-locally-in-indexeddb-so-they-remain-available-across-sessions-and-do-not-depend-on-periods-being-loaded",
+      "title": "Define and persist Follow-up items locally in IndexedDB so they remain available across sessions and do not depend on periods being loaded.",
+      "reqIds": [
+        "REQ-33"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-follow-up-detail-editor-that-supports-a-simple-collections-process-next-action-notes-due-date-and-status-transitions",
+      "title": "Add a Follow-up Detail editor that supports a simple collections process: next action, notes, due date, and status transitions.",
+      "reqIds": [
+        "REQ-34"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-provide-lightweight-on-device-process-guidance-for-follow-up-workflows-what-to-do-next-that-is-visible-in-the-follow-up-view-and-documented-in-help",
+      "title": "Provide lightweight, on-device process guidance for follow-up workflows (what to do next) that is visible in the Follow-up view and documented in Help.",
+      "reqIds": [
+        "REQ-35"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-the-follow-up-workflow-respects-the-app-s-offline-security-posture-and-locking-behavior",
+      "title": "Ensure the Follow-up workflow respects the app’s offline security posture and locking behavior.",
+      "reqIds": [
+        "REQ-36"
+      ],
+      "version": 1
     }
   ],
   "new_feature_requests": [
@@ -338,6 +394,12 @@
     {
       "id": "AR-15",
       "summary": "Add a configurable/lenient BS date handling mode to accept Excel-provided date values even when they don’t match strict Bikram Sambat calendar validation (e.g., allow day 32 for any month or treat as raw text), so imports don’t fail on ‘invalid’ BS dates from CBS files",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-16",
+      "summary": "Add follow-up workflow: turn risky/skyrocketing aging insights into actionable next steps (follow-up queue, tasks/next actions, status tracking, reminders/notes, and process guidance) so the app supports operational collections work—not just analytics",
       "reqIds": [],
       "status": "pending"
     }

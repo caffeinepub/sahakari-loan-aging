@@ -1,15 +1,20 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
 import { useCurrentPeriod } from '@/features/periods/useCurrentPeriod';
 import { computePortfolioMetrics, getTopBorrowers } from '@/features/analytics/portfolioMetrics';
 import { computeBucketDistribution, assignBucket } from '@/features/analytics/agingBuckets';
 import { computeRiskScore, computeRiskDistribution } from '@/features/risk/riskModel';
-import { TrendingUp, TrendingDown, DollarSign, AlertTriangle, Users } from 'lucide-react';
+import { useFollowUps } from '@/features/followup/hooks/useFollowUps';
+import { TrendingUp, TrendingDown, DollarSign, AlertTriangle, Users, Plus } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
+import { toast } from 'sonner';
 
 export default function Dashboard() {
   const { currentPeriod } = useCurrentPeriod();
+  const { createFollowUp, checkDuplicate } = useFollowUps();
+  const [creatingFollowUp, setCreatingFollowUp] = useState<string | null>(null);
 
   const enrichedData = useMemo(() => {
     if (!currentPeriod) return [];
@@ -39,6 +44,44 @@ export default function Dashboard() {
     if (!enrichedData.length) return [];
     return getTopBorrowers(enrichedData, 10);
   }, [enrichedData]);
+
+  const handleAddToFollowUp = async (borrower: any) => {
+    if (!currentPeriod) return;
+
+    setCreatingFollowUp(borrower.loan_id);
+    try {
+      // Check for duplicate
+      const existing = await checkDuplicate(borrower.loan_id, currentPeriod.id);
+      if (existing) {
+        toast.info('Follow-up already exists for this loan', {
+          description: 'Opening existing follow-up item...',
+        });
+        // Could navigate to follow-up page here
+        return;
+      }
+
+      // Create new follow-up
+      await createFollowUp({
+        loanId: borrower.loan_id,
+        memberName: borrower.member_name,
+        outstandingPrincipal: borrower.outstanding_principal,
+        overdueDays: borrower.overdue_days,
+        productCode: borrower.product_code,
+        riskCategory: borrower.risk,
+        periodId: currentPeriod.id,
+        periodName: currentPeriod.name,
+      });
+
+      toast.success('Added to Follow-up', {
+        description: `${borrower.member_name} has been added to your follow-up queue.`,
+      });
+    } catch (error) {
+      console.error('Failed to create follow-up:', error);
+      toast.error('Failed to add to follow-up');
+    } finally {
+      setCreatingFollowUp(null);
+    }
+  };
 
   if (!currentPeriod || !metrics) {
     return (
@@ -183,25 +226,35 @@ export default function Dashboard() {
           <Card>
             <CardHeader>
               <CardTitle>Top 10 Borrowers by Outstanding</CardTitle>
-              <CardDescription>Largest loan balances in the portfolio</CardDescription>
+              <CardDescription>Largest loan balances requiring immediate attention</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
                 {topBorrowers.map((borrower, idx) => (
                   <div key={borrower.loan_id} className="flex items-center justify-between p-3 border rounded-lg">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-sm font-medium">
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-sm font-medium shrink-0">
                         {idx + 1}
                       </div>
-                      <div>
-                        <p className="font-medium">{borrower.member_name}</p>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium truncate">{borrower.member_name}</p>
                         <p className="text-sm text-muted-foreground">Loan ID: {borrower.loan_id}</p>
                       </div>
                     </div>
-                    <div className="text-right">
+                    <div className="text-right shrink-0 ml-4">
                       <p className="font-bold">NPR {(borrower.outstanding_principal / 1000).toFixed(0)}K</p>
                       <p className="text-sm text-muted-foreground">{borrower.overdue_days} days overdue</p>
                     </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="ml-3 shrink-0"
+                      onClick={() => handleAddToFollowUp(borrower)}
+                      disabled={creatingFollowUp === borrower.loan_id}
+                    >
+                      <Plus className="h-4 w-4 mr-1" />
+                      {creatingFollowUp === borrower.loan_id ? 'Adding...' : 'Follow-up'}
+                    </Button>
                   </div>
                 ))}
               </div>

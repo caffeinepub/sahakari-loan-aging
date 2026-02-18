@@ -1,12 +1,16 @@
 # Specification
 
 ## Summary
-**Goal:** Ensure BS-formatted dates with day=32 never block imports when Lenient BS Date Mode is enabled, and make lenient mode the default.
+**Goal:** Add an offline, operational Follow-up workflow so users can turn high-risk/aging loan insights into actionable daily collection tasks (not just analytics).
 
 **Planned changes:**
-- Update BS date parsing/normalization so that, in Lenient BS Date Mode, any BS date with day=32 is always accepted and deterministically normalized to a usable Date value (marked as leniently accepted).
-- Adjust validation/reporting so day=32 issues do not create blocking validation items in Lenient mode (warnings allowed).
-- Enable Lenient BS Date Mode by default for first-time users/imports (no saved setting).
-- Update Help and Validation Report explanatory text to explicitly state that day=32 is accepted in Lenient mode and treated as a warning via normalization.
+- Add a new top-level navigation destination: **Follow-up** (English UI text), available fully offline with no backend/API calls.
+- Implement an offline **Follow-up Queue** with filtering by status (New, In Progress, Promised to Pay, Escalated, Closed) and sorting by due date (soonest first) and risk/aging severity (highest first).
+- Show follow-up queue item fields: Member Name, Loan ID, Outstanding Principal, Overdue Days, Risk Category (if available), current status, and next due date; allow opening a detail panel/modal to view/edit.
+- Add “Add to Follow-up” action in Dashboard **Top Borrowers** rows to create a follow-up item pre-filled with key loan identifiers/metrics; prevent duplicates per Loan ID within the currently loaded period context (or offer to open the existing item).
+- Persist follow-up items locally in **IndexedDB** via a new dedicated object store, supporting create/update/list/delete, stable unique IDs, and created/updated timestamps; remain local-only and available across sessions.
+- Add a **Follow-up Detail** editor to update status, next action text, due date, notes, add activity log entries (timestamp + note) and display activity history chronologically; include “Mark Closed”.
+- Add a static, on-device “Suggested next steps” guidance panel in Follow-up (based on aging severity, non-legal) and update Help with a Follow-up section explaining usage.
+- Ensure Follow-up respects existing offline security/locking behavior (not accessible while locked when encryption is enabled) and stores data only in IndexedDB under the existing app database name.
 
-**User-visible outcome:** Users can import CBS files containing BS dates like “2081/02/32” without blocking “Create Period & Continue” (by default), and will see clear messaging that day=32 is accepted with a warning when Lenient mode is on.
+**User-visible outcome:** Users can open a new Follow-up view to manage an offline task queue for risky/aging loans, add items directly from the Dashboard, edit next actions/due dates/status/notes with an activity log, and use basic on-device guidance—without any network dependency.

@@ -11,7 +11,7 @@ interface Period {
 }
 
 const DB_NAME = 'sahakari-loan-aging';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbInstance: IDBDatabase | null = null;
 
@@ -41,6 +41,9 @@ function openDatabase(): Promise<IDBDatabase> {
       }
       if (!db.objectStoreNames.contains('mappingPresets')) {
         db.createObjectStore('mappingPresets', { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains('followups')) {
+        db.createObjectStore('followups', { keyPath: 'id' });
       }
     };
   });

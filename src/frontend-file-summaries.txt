@@ -1,5 +1,5 @@
 {
-  "frontend/src/lib/indexedDb.ts": "Native IndexedDB wrapper implementation without external dependencies, providing typed methods for storing and retrieving periods, settings, and mapping presets.",
+  "frontend/src/lib/indexedDb.ts": "Native IndexedDB wrapper upgraded to version 2 with new 'followups' object store for local-only follow-up item persistence.",
   "frontend/src/features/periods/periodStore.ts": "Period management functions with native UUID generation using crypto API, handling creation, loading, listing, and deletion of loan data periods.",
   "frontend/src/features/import/excelParser.ts": "Excel file parser that dynamically loads SheetJS library from CDN, providing workbook metadata extraction and sheet data parsing with support for hidden columns and multi-row headers.",
   "frontend/src/features/import/ImportWizard.tsx": "Multi-step import wizard component managing file upload, sheet selection, field mapping, and validation with progress tracking and error handling.",
@@ -9,5 +9,17 @@
   "frontend/src/features/cleaning/ValidationReportScreen.tsx": "Validation report screen with lenient BS date mode toggle (now defaulting to ON), separate tabs for blocking issues and warnings, comprehensive data quality statistics, and updated explanatory text mentioning day=32 acceptance.",
   "frontend/src/features/import/importSettings.ts": "Import settings helper for offline-only settings during the import flow, now defaulting Lenient BS Date Mode to enabled (true) when no saved setting exists.",
   "frontend/src/lib/nepalDates/dateParse.ts": "Date parsing utilities with support for BS, AD, and Excel date formats, now with enhanced lenient mode that deterministically accepts and normalizes day=32 BS dates (common in CBS exports) to valid dates with warning metadata.",
-  "frontend/src/features/help/helpContent.ts": "Help content organized into three categories (import, metrics, dates) with sections containing headings and content, now with updated documentation highlighting that Lenient Mode is the default and explicitly documenting day=32 handling behavior."
+  "frontend/src/features/help/helpContent.ts": "Help content organized into four categories (import, metrics, dates, followup) with sections containing headings and detailed content.",
+  "frontend/src/App.tsx": "Main app component with routing for five views (import, dashboard, followup, compliance, help) and lock screen gating when encryption is enabled.",
+  "frontend/src/components/layout/AppLayout.tsx": "App layout component with header navigation including new Follow-up button, theme toggle, and footer with privacy panel and attribution.",
+  "frontend/src/features/followup/model/followupTypes.ts": "TypeScript type definitions for follow-up items including status enum, activity log entries, filters, and sort options.",
+  "frontend/src/features/followup/followupStore.ts": "Local-only CRUD operations for follow-up items backed by IndexedDB with duplicate detection by loan ID and period.",
+  "frontend/src/features/followup/utils/followupSortFilter.ts": "Pure functions for filtering follow-ups by status/search term and sorting by due date or severity (overdue days + principal).",
+  "frontend/src/features/followup/hooks/useFollowUps.ts": "React hook providing follow-up CRUD operations and state management with automatic refresh after mutations.",
+  "frontend/src/features/followup/components/FollowUpQueue.tsx": "Follow-up queue UI with filtering by status, search, sorting controls, and list rendering with overdue indicators.",
+  "frontend/src/features/followup/components/FollowUpDetailDialog.tsx": "Modal dialog for viewing and editing follow-up items including status, next action, due date, notes, activity log, and delete action.",
+  "frontend/src/features/followup/components/SuggestedNextSteps.tsx": "Static guidance panel showing recommended actions by aging severity bands with disclaimer and best practices.",
+  "frontend/src/features/followup/FollowUpPage.tsx": "Follow-up workflow page composing queue, detail dialog, and suggested next steps with offline-only operation.",
+  "frontend/src/features/dashboard/Dashboard.tsx": "Dashboard with portfolio metrics, charts, and Top Borrowers section enhanced with \"Add to Follow-up\" buttons and duplicate detection.",
+  "frontend/src/features/help/HelpPage.tsx": "Help page rendering all four help categories (import, metrics, dates, followup) as accordion cards."
 }

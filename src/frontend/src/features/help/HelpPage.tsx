@@ -78,6 +78,28 @@ export default function HelpPage() {
           </Accordion>
         </CardContent>
       </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <BookOpen className="h-5 w-5" />
+            {HELP_CONTENT.followup.title}
+          </CardTitle>
+          <CardDescription>Manage collections tasks and track high-risk loans</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Accordion type="single" collapsible className="w-full">
+            {HELP_CONTENT.followup.sections.map((section, idx) => (
+              <AccordionItem key={idx} value={`followup-${idx}`}>
+                <AccordionTrigger>{section.heading}</AccordionTrigger>
+                <AccordionContent>
+                  <p className="text-sm text-muted-foreground">{section.content}</p>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </CardContent>
+      </Card>
     </div>
   );
 }

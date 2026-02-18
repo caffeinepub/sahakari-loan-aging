@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { Menu, FileSpreadsheet, Shield, HelpCircle, Database, Moon, Sun } from 'lucide-react';
+import { Menu, FileSpreadsheet, Shield, HelpCircle, Database, Moon, Sun, ClipboardList } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from 'next-themes';
 import { AppView } from '@/App';
@@ -47,6 +47,14 @@ export default function AppLayout({ children, currentView, onNavigate, onOpenPer
             >
               <Menu className="mr-2 h-4 w-4" />
               Dashboard
+            </Button>
+            <Button
+              variant={currentView === 'followup' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => onNavigate('followup')}
+            >
+              <ClipboardList className="mr-2 h-4 w-4" />
+              Follow-up
             </Button>
             <Button variant="ghost" size="sm" onClick={onOpenPeriods}>
               <Database className="mr-2 h-4 w-4" />

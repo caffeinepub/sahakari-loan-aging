@@ -1,51 +1,124 @@
 {
   "kind": "coverage_report",
   "version": "1.0",
-  "generatedAt": "2026-02-17T18:05:09.895Z",
+  "generatedAt": "2026-02-17T18:41:09.398Z",
   "sources": {
     "buildRequest": true,
     "implementationPlan": true
   },
   "requirements": {
-    "total": 3,
-    "implemented": 3,
+    "total": 7,
+    "implemented": 7,
     "items": [
       {
-        "id": "REQ-27",
-        "summary": "Update the BS date parsing/normalization logic so that, when Lenient BS Date Mode is enabled, any BS-formatted date with day value 32 is always accepted (never returned as invalid/null), regardless of year/month, and is normalized deterministically to a usable Date value without creating blocking validation issues.",
+        "id": "REQ-30",
+        "summary": "Add a new in-app Follow-up view that provides an operational workflow (queue + next actions) for loans with risky/skyrocketing aging, not just analytics.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/src/lib/nepalDates/dateParse.ts",
-          "frontend/src/features/cleaning/cleaningPipeline.ts"
+          "frontend/src/App.tsx",
+          "frontend/src/components/layout/AppLayout.tsx",
+          "frontend/src/features/followup/FollowUpPage.tsx"
         ],
         "matchedFiles": [
-          "frontend/src/lib/nepalDates/dateParse.ts"
+          "frontend/src/App.tsx",
+          "frontend/src/components/layout/AppLayout.tsx",
+          "frontend/src/features/followup/FollowUpPage.tsx"
         ]
       },
       {
-        "id": "REQ-28",
-        "summary": "Make Lenient BS Date Mode enabled by default for new users/imports so that BS dates containing day 32 do not block the import flow unless the user explicitly turns lenient mode off.",
+        "id": "REQ-31",
+        "summary": "Implement an offline Follow-up Queue UI that lists follow-up items with sorting and filtering for daily collections work.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/src/features/import/importSettings.ts",
-          "frontend/src/features/cleaning/ValidationReportScreen.tsx"
+          "frontend/src/features/followup/components/FollowUpQueue.tsx",
+          "frontend/src/features/followup/components/FollowUpDetailDialog.tsx",
+          "frontend/src/features/followup/model/followupTypes.ts",
+          "frontend/src/features/followup/utils/followupSortFilter.ts",
+          "frontend/src/features/followup/FollowUpPage.tsx"
         ],
         "matchedFiles": [
-          "frontend/src/features/import/importSettings.ts",
-          "frontend/src/features/cleaning/ValidationReportScreen.tsx"
+          "frontend/src/features/followup/components/FollowUpQueue.tsx",
+          "frontend/src/features/followup/components/FollowUpDetailDialog.tsx",
+          "frontend/src/features/followup/model/followupTypes.ts",
+          "frontend/src/features/followup/utils/followupSortFilter.ts",
+          "frontend/src/features/followup/FollowUpPage.tsx"
         ]
       },
       {
-        "id": "REQ-29",
-        "summary": "Update user-facing help/documentation and the Validation Report explanatory text to clearly state that, in Lenient BS Date Mode, BS dates with day 32 are accepted and will be normalized with a warning (not blocked).",
+        "id": "REQ-32",
+        "summary": "Allow creating follow-up items directly from existing analytics surfaces (at minimum from the Dashboard’s Top Borrowers list) so users can convert insights into tasks.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/src/features/help/helpContent.ts",
-          "frontend/src/features/cleaning/ValidationReportScreen.tsx"
+          "frontend/src/features/dashboard/Dashboard.tsx",
+          "frontend/src/features/followup/followupStore.ts",
+          "frontend/src/features/followup/model/followupTypes.ts"
         ],
         "matchedFiles": [
+          "frontend/src/features/dashboard/Dashboard.tsx",
+          "frontend/src/features/followup/followupStore.ts",
+          "frontend/src/features/followup/model/followupTypes.ts"
+        ]
+      },
+      {
+        "id": "REQ-33",
+        "summary": "Define and persist Follow-up items locally in IndexedDB so they remain available across sessions and do not depend on periods being loaded.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/lib/indexedDb.ts",
+          "frontend/src/features/followup/followupStore.ts",
+          "frontend/src/features/followup/hooks/useFollowUps.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/lib/indexedDb.ts",
+          "frontend/src/features/followup/followupStore.ts",
+          "frontend/src/features/followup/hooks/useFollowUps.ts"
+        ]
+      },
+      {
+        "id": "REQ-34",
+        "summary": "Add a Follow-up Detail editor that supports a simple collections process: next action, notes, due date, and status transitions.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/features/followup/components/FollowUpDetailDialog.tsx",
+          "frontend/src/features/followup/model/followupTypes.ts",
+          "frontend/src/features/followup/followupStore.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/features/followup/components/FollowUpDetailDialog.tsx",
+          "frontend/src/features/followup/model/followupTypes.ts",
+          "frontend/src/features/followup/followupStore.ts"
+        ]
+      },
+      {
+        "id": "REQ-35",
+        "summary": "Provide lightweight, on-device process guidance for follow-up workflows (what to do next) that is visible in the Follow-up view and documented in Help.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/features/followup/components/SuggestedNextSteps.tsx",
+          "frontend/src/features/followup/FollowUpPage.tsx",
           "frontend/src/features/help/helpContent.ts",
-          "frontend/src/features/cleaning/ValidationReportScreen.tsx"
+          "frontend/src/features/help/HelpPage.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/features/followup/components/SuggestedNextSteps.tsx",
+          "frontend/src/features/followup/FollowUpPage.tsx",
+          "frontend/src/features/help/helpContent.ts",
+          "frontend/src/features/help/HelpPage.tsx"
+        ]
+      },
+      {
+        "id": "REQ-36",
+        "summary": "Ensure the Follow-up workflow respects the app’s offline security posture and locking behavior.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/App.tsx",
+          "frontend/src/features/followup/FollowUpPage.tsx",
+          "frontend/src/lib/indexedDb.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/App.tsx",
+          "frontend/src/features/followup/FollowUpPage.tsx",
+          "frontend/src/lib/indexedDb.ts"
         ]
       }
     ]
@@ -55,10 +128,20 @@
     "feature_evidence.json",
     "frontend-file-summaries.txt",
     "frontend-implementation-plan.json",
-    "frontend/src/features/cleaning/ValidationReportScreen.tsx",
+    "frontend/src/App.tsx",
+    "frontend/src/components/layout/AppLayout.tsx",
+    "frontend/src/features/dashboard/Dashboard.tsx",
+    "frontend/src/features/followup/FollowUpPage.tsx",
+    "frontend/src/features/followup/components/FollowUpDetailDialog.tsx",
+    "frontend/src/features/followup/components/FollowUpQueue.tsx",
+    "frontend/src/features/followup/components/SuggestedNextSteps.tsx",
+    "frontend/src/features/followup/followupStore.ts",
+    "frontend/src/features/followup/hooks/useFollowUps.ts",
+    "frontend/src/features/followup/model/followupTypes.ts",
+    "frontend/src/features/followup/utils/followupSortFilter.ts",
+    "frontend/src/features/help/HelpPage.tsx",
     "frontend/src/features/help/helpContent.ts",
-    "frontend/src/features/import/importSettings.ts",
-    "frontend/src/lib/nepalDates/dateParse.ts",
+    "frontend/src/lib/indexedDb.ts",
     "project_state.json",
     "scratch/component-selection.json",
     "spec.md",

@@ -6,12 +6,13 @@ import ImportWizard from '@/features/import/ImportWizard';
 import Dashboard from '@/features/dashboard/Dashboard';
 import CompliancePage from '@/features/compliance/CompliancePage';
 import HelpPage from '@/features/help/HelpPage';
+import FollowUpPage from '@/features/followup/FollowUpPage';
 import PeriodsDrawer from '@/features/periods/PeriodsDrawer';
 import LockScreen from '@/features/security/LockScreen';
 import { useCurrentPeriod } from '@/features/periods/useCurrentPeriod';
 import { useSecuritySettings } from '@/features/security/useSecuritySettings';
 
-export type AppView = 'import' | 'dashboard' | 'compliance' | 'help';
+export type AppView = 'import' | 'dashboard' | 'followup' | 'compliance' | 'help';
 
 function App() {
   const [currentView, setCurrentView] = useState<AppView>('import');
@@ -45,6 +46,7 @@ function App() {
       >
         {currentView === 'import' && <ImportWizard />}
         {currentView === 'dashboard' && <Dashboard />}
+        {currentView === 'followup' && <FollowUpPage />}
         {currentView === 'compliance' && <CompliancePage />}
         {currentView === 'help' && <HelpPage />}
       </AppLayout>

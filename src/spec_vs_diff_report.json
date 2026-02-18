@@ -1,17 +1,36 @@
 {
   "kind": "spec_vs_diff_report",
   "version": "1.0",
-  "generatedAt": "2026-02-17T18:05:09.891Z",
-  "summary": "Diff implements lenient BS date handling for day=32 with deterministic normalization, adds offline-only persisted setting defaulting Lenient BS Date Mode to ON, wires the toggle into Validation Report validation flow, and updates help/validation text (per file summaries). No clear unrequested features or missing REQ items found based on provided diff summary.",
-  "missing_requirements": [],
+  "generatedAt": "2026-02-17T18:41:09.390Z",
+  "summary": "Diff adds a new offline Follow-up workflow: new top-level navigation/view, IndexedDB persistence via a new 'followups' object store, queue UI with filters/sorts/search, a detail dialog with editing + activity log + close/delete actions, Dashboard action to create follow-ups, and Help content mentioning Follow-up. One acceptance criterion around duplicate handling from Dashboard appears only partially implemented (no actual open/navigation to existing item).",
+  "missing_requirements": [
+    {
+      "id": "REQ-32",
+      "requirement": "If a follow-up already exists for the same Loan ID in the currently loaded period context, the UI prevents duplicate creation or offers to open the existing follow-up item.",
+      "reason": "Dashboard duplicate handling stops creation and shows a toast, but does not actually offer an action to open the existing follow-up item (it even contains a comment indicating navigation is not implemented).",
+      "evidence": [
+        "frontend/src/features/dashboard/Dashboard.tsx (\"toast.info('Follow-up already exists...');\" then \"// Could navigate to follow-up page here\" and returns)"
+      ]
+    }
+  ],
   "hallucinated_features": [],
   "confidence": 0.74,
   "changed_files": [
     "frontend-file-summaries.txt",
-    "frontend/src/features/cleaning/ValidationReportScreen.tsx",
+    "frontend/src/App.tsx",
+    "frontend/src/components/layout/AppLayout.tsx",
+    "frontend/src/features/dashboard/Dashboard.tsx",
+    "frontend/src/features/followup/FollowUpPage.tsx",
+    "frontend/src/features/followup/components/FollowUpDetailDialog.tsx",
+    "frontend/src/features/followup/components/FollowUpQueue.tsx",
+    "frontend/src/features/followup/components/SuggestedNextSteps.tsx",
+    "frontend/src/features/followup/followupStore.ts",
+    "frontend/src/features/followup/hooks/useFollowUps.ts",
+    "frontend/src/features/followup/model/followupTypes.ts",
+    "frontend/src/features/followup/utils/followupSortFilter.ts",
+    "frontend/src/features/help/HelpPage.tsx",
     "frontend/src/features/help/helpContent.ts",
-    "frontend/src/features/import/importSettings.ts",
-    "frontend/src/lib/nepalDates/dateParse.ts",
+    "frontend/src/lib/indexedDb.ts",
     "project_state.json"
   ]
 }

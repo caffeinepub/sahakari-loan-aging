@@ -1,66 +1,205 @@
 {
   "kind": "implementation_plan",
   "version": "1.0",
-  "title": "Lenient BS parsing: always accept day=32 (non-blocking) and enable by default",
+  "title": "Offline Follow-up workflow for high-risk/aging loans",
   "requirements": [
     {
-      "id": "REQ-27",
-      "summary": "In Lenient BS Date Mode, always accept BS dates with day=32 and deterministically normalize them to a usable Date without creating blocking validation.",
+      "id": "REQ-30",
+      "summary": "Add a new offline Follow-up view as a top-level workflow destination (queue + next actions), not just analytics.",
       "acceptanceCriteria": [
-        "With Lenient BS Date Mode enabled, inputs like \"2081/02/32\" and \"2081-12-32\" produce ParsedDate.normalized != null and ParsedDate.lenientlyAccepted === true.",
-        "No blocking validation issues are produced for BS dates whose only problem is day=32 when Lenient BS Date Mode is enabled (they may produce warnings).",
-        "The normalization behavior for day=32 is deterministic (the same input always produces the same normalized Date output)."
+        "App navigation includes a new top-level destination labeled \"Follow-up\" alongside existing views (Import/Dashboard/Periods/Compliance/Help).",
+        "The Follow-up view loads and functions fully offline and without requiring any backend calls.",
+        "User-facing text in the Follow-up view is in English."
       ],
       "file_operations": [
         {
-          "path": "frontend/src/lib/nepalDates/dateParse.ts",
+          "path": "frontend/src/App.tsx",
           "operation": "modify",
-          "description": "Update BS parsing/normalization so that when lenientBSMode is enabled and the parsed BS day is exactly 32, it is always treated as lenientlyAccepted and normalized to a deterministic Date (e.g., normalize day=32 to a stable, valid day such as the month’s last valid BS day after clamping month to 1–12 as needed), ensuring normalized is never null and never triggers blocking validation for the day=32 case."
+          "description": "Add a new AppView value for \"followup\" and render the new FollowUpPage when selected (offline-only UI)."
         },
         {
-          "path": "frontend/src/features/cleaning/cleaningPipeline.ts",
+          "path": "frontend/src/components/layout/AppLayout.tsx",
           "operation": "modify",
-          "description": "Ensure the validation pipeline continues to treat parseDate(...).lenientlyAccepted dates as warnings only (non-blocking), and confirm that the day=32 lenient acceptance path cannot create blocking issues when the normalized Date is present."
+          "description": "Wire a new top-level navigation button labeled \"Follow-up\" into the existing header navigation (compose existing shadcn-ui Button; do not edit components under frontend/src/components/ui. Verify the component's usage instructions before implementing)."
+        },
+        {
+          "path": "frontend/src/features/followup/FollowUpPage.tsx",
+          "operation": "create",
+          "description": "Create the Follow-up view page that composes the Follow-up Queue, Suggested next steps panel, and empty-state messaging; ensure all text is English and all data comes from local IndexedDB only (no network calls)."
         }
       ]
     },
     {
-      "id": "REQ-28",
-      "summary": "Enable Lenient BS Date Mode by default on first load so day=32 BS dates don’t block import unless the user turns lenient mode off.",
+      "id": "REQ-31",
+      "summary": "Implement an offline Follow-up Queue UI with filtering, sorting, and a detail editor entry point for daily collections work.",
       "acceptanceCriteria": [
-        "On first load (no saved setting), the Validation Report screen shows Lenient BS Date Mode toggled ON.",
-        "With default settings, importing a file containing BS dates with day 32 does not block “Create Period & Continue” due to those dates."
+        "Follow-up Queue supports filtering by status (at minimum: New, In Progress, Promised to Pay, Escalated, Closed).",
+        "Follow-up Queue supports sorting by (a) due date (soonest first) and (b) risk/aging severity (highest first).",
+        "Each follow-up item shows at minimum: Member Name, Loan ID, Outstanding Principal, Overdue Days, Risk Category (if available), current status, and next due date.",
+        "Queue supports opening a detail panel/modal for a follow-up item to view/edit fields."
       ],
       "file_operations": [
         {
-          "path": "frontend/src/features/import/importSettings.ts",
-          "operation": "modify",
-          "description": "Change the default behavior for getLenientBSDateMode() so that when there is no saved setting (or IndexedDB access fails), Lenient BS Date Mode defaults to enabled (true), preserving offline-only storage behavior."
+          "path": "frontend/src/features/followup/components/FollowUpQueue.tsx",
+          "operation": "create",
+          "description": "Create the Follow-up Queue UI (list + filter + sort controls) rendering required fields per item; use composed shadcn-ui components (e.g., Card, Button, Select/Popover as available) without modifying ui sources. Verify the component's usage instructions before implementing."
         },
         {
-          "path": "frontend/src/features/cleaning/ValidationReportScreen.tsx",
+          "path": "frontend/src/features/followup/components/FollowUpDetailDialog.tsx",
+          "operation": "create",
+          "description": "Create a modal/dialog detail surface used by the queue to view/edit a follow-up item; compose existing shadcn-ui dialog/form controls without editing frontend/src/components/ui. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/features/followup/model/followupTypes.ts",
+          "operation": "create",
+          "description": "Define Follow-up item types (status enum values, severity fields, optional risk category, due date) to support queue filtering/sorting and required display fields."
+        },
+        {
+          "path": "frontend/src/features/followup/utils/followupSortFilter.ts",
+          "operation": "create",
+          "description": "Add pure offline helper functions for status filtering and sorting by due date and risk/aging severity (highest first)."
+        },
+        {
+          "path": "frontend/src/features/followup/FollowUpPage.tsx",
           "operation": "modify",
-          "description": "Adjust initial UI state/loading so that on first load (no saved setting) the Lenient BS Date Mode toggle renders as ON, and the validation run uses the default-on setting; keep using the existing shadcn-ui Switch/Alert components without modifying frontend/src/components/ui (Verify the component's usage instructions before implementing.)"
+          "description": "Compose FollowUpQueue and route item selection to FollowUpDetailDialog, ensuring list updates immediately after edits (no network calls)."
         }
       ]
     },
     {
-      "id": "REQ-29",
-      "summary": "Update Help and Validation Report explanatory text to document that Lenient mode accepts day=32 with warnings and normalizes it (non-blocking).",
+      "id": "REQ-32",
+      "summary": "Allow creating follow-up items from Dashboard Top Borrowers rows with prefill and duplicate prevention for the current period context.",
       "acceptanceCriteria": [
-        "The Help page \"Nepali Date (Bikram Sambat) Handling\" section mentions that day 32 values from CBS exports are accepted in Lenient mode and become warnings rather than blocking issues.",
-        "The Validation Report screen description of Lenient BS Date Mode explicitly mentions that day 32 is accepted (non-blocking) when Lenient mode is enabled."
+        "Each borrower/loan row in the Dashboard \"Top Borrowers\" section provides an action to \"Add to Follow-up\" (or equivalent).",
+        "Creating a follow-up from a loan pre-fills the follow-up item with loan identifiers and key metrics (Loan ID, Member Name, Outstanding Principal, Overdue Days, product_code if present).",
+        "If a follow-up already exists for the same Loan ID in the currently loaded period context, the UI prevents duplicate creation or offers to open the existing follow-up item."
       ],
       "file_operations": [
+        {
+          "path": "frontend/src/features/dashboard/Dashboard.tsx",
+          "operation": "modify",
+          "description": "Add an \"Add to Follow-up\" action on each Top Borrowers row that creates a local follow-up item with prefilled metrics and period context; if duplicate exists for same Loan ID + current period, prevent duplicate or open existing (compose shadcn-ui Button/toast/dialog; do not edit ui sources. Verify the component's usage instructions before implementing)."
+        },
+        {
+          "path": "frontend/src/features/followup/followupStore.ts",
+          "operation": "create",
+          "description": "Add offline functions to create a follow-up item from a loan record, including duplicate detection by Loan ID + current period id when provided."
+        },
+        {
+          "path": "frontend/src/features/followup/model/followupTypes.ts",
+          "operation": "modify",
+          "description": "Extend follow-up item shape to include optional period context fields needed for duplicate detection and linking back to analytics-created tasks."
+        }
+      ]
+    },
+    {
+      "id": "REQ-33",
+      "summary": "Persist follow-up items locally in IndexedDB with a dedicated object store and full local CRUD across sessions (no sync).",
+      "acceptanceCriteria": [
+        "IndexedDB schema is upgraded to include a dedicated object store for follow-up items (separate from the existing 'periods', 'settings', and 'mappingPresets' stores).",
+        "Follow-up items can be created, updated (status/notes/due date), listed, and deleted; changes persist after page refresh.",
+        "Follow-up items include a stable unique ID and timestamps (created/updated).",
+        "Follow-up storage remains local-only (no network sync)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/lib/indexedDb.ts",
+          "operation": "modify",
+          "description": "Upgrade the existing app IndexedDB schema version and add a new dedicated object store (e.g., \"followups\") under the same DB name; expose minimal helper(s) needed by follow-up CRUD to keep data local-only."
+        },
+        {
+          "path": "frontend/src/features/followup/followupStore.ts",
+          "operation": "modify",
+          "description": "Implement local-only CRUD operations backed by the IndexedDB follow-ups store: create, update, list, delete; ensure stable unique IDs and createdAt/updatedAt timestamps are maintained and persist across refresh."
+        },
+        {
+          "path": "frontend/src/features/followup/hooks/useFollowUps.ts",
+          "operation": "create",
+          "description": "Add a React hook (no network usage) that loads follow-up items from IndexedDB, exposes actions for CRUD, and refreshes local state after mutations for immediate UI updates."
+        }
+      ]
+    },
+    {
+      "id": "REQ-34",
+      "summary": "Add a Follow-up Detail editor supporting status transitions, next action, due date, notes, and an activity log with history.",
+      "acceptanceCriteria": [
+        "A follow-up item can be edited to set: status, next action text, due date, and free-form notes.",
+        "User can record an activity log entry (at minimum: timestamp + note) to track what was done; activity history is displayed in chronological order.",
+        "Status transitions update the follow-up list immediately and reflect in filters/sorts.",
+        "The UI includes a \"Mark Closed\" action that sets status to Closed and keeps the item visible when filtering includes Closed."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/followup/components/FollowUpDetailDialog.tsx",
+          "operation": "modify",
+          "description": "Implement the editor form fields (status, next action, due date, notes) plus an activity log entry composer and chronological history display; include a \"Mark Closed\" action; persist changes via followupStore and refresh queue state (compose shadcn-ui form inputs/buttons/dialog; do not edit ui sources. Verify the component's usage instructions before implementing)."
+        },
+        {
+          "path": "frontend/src/features/followup/model/followupTypes.ts",
+          "operation": "modify",
+          "description": "Add/confirm fields for nextAction, notes, dueDate, and activityLog entries (timestamp + note) to support the detail editor."
+        },
+        {
+          "path": "frontend/src/features/followup/followupStore.ts",
+          "operation": "modify",
+          "description": "Add store capabilities for appending an activity log entry and updating status/notes/due date/next action while maintaining updatedAt timestamps; ensure updates are reflected immediately in list queries."
+        }
+      ]
+    },
+    {
+      "id": "REQ-35",
+      "summary": "Add static on-device process guidance for follow-up workflows within the Follow-up view and document it in Help.",
+      "acceptanceCriteria": [
+        "Follow-up view includes a small \"Suggested next steps\" panel with general guidance based on aging severity (e.g., higher overdue days => escalate), without claiming legal advice.",
+        "Help content is updated with a new section/category describing how to use Follow-up (creating items, statuses, due dates, and reviewing daily queue).",
+        "All guidance is static/local content and does not require external links or services."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/followup/components/SuggestedNextSteps.tsx",
+          "operation": "create",
+          "description": "Create a static/local \"Suggested next steps\" panel that provides general guidance based on overdue days / severity bands, includes a clear non-legal-advice disclaimer, and requires no external links or services (compose shadcn-ui Card/Badge/etc; do not edit ui sources. Verify the component's usage instructions before implementing)."
+        },
+        {
+          "path": "frontend/src/features/followup/FollowUpPage.tsx",
+          "operation": "modify",
+          "description": "Render the SuggestedNextSteps panel alongside the queue and ensure it is visible in the Follow-up view with English user-facing text."
+        },
         {
           "path": "frontend/src/features/help/helpContent.ts",
           "operation": "modify",
-          "description": "Update the \"Nepali Date (Bikram Sambat) Handling\" help copy to explicitly state that in Lenient BS Date Mode, BS dates with day=32 (common in CBS exports) are accepted, normalized deterministically, and reported as warnings rather than blocking issues."
+          "description": "Add a new Help content category/section for Follow-up explaining creating items (including from Dashboard), statuses, due dates, daily queue review, and local-only storage."
         },
         {
-          "path": "frontend/src/features/cleaning/ValidationReportScreen.tsx",
+          "path": "frontend/src/features/help/HelpPage.tsx",
           "operation": "modify",
-          "description": "Revise the Lenient BS Date Mode explanatory text to explicitly call out day=32 acceptance as non-blocking (warning-only) and briefly describe the deterministic normalization behavior; keep using existing shadcn-ui typography/Alert components (Verify the component's usage instructions before implementing.)"
+          "description": "Wire the new Follow-up help category into the Help UI so it appears as an additional card/accordion section (compose existing shadcn-ui Card/Accordion; do not edit ui sources. Verify the component's usage instructions before implementing)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-36",
+      "summary": "Ensure Follow-up respects offline security posture and existing lock gating; keep all follow-up data local in IndexedDB with no external calls.",
+      "acceptanceCriteria": [
+        "When encryption is enabled and the app is locked, the Follow-up view is not accessible until unlocked (same gating behavior as existing app views).",
+        "No external API calls are introduced by the Follow-up feature (including reminders/notifications); any 'reminder' behavior must be limited to on-screen due/overdue indicators within the app UI.",
+        "Follow-up data is stored only in IndexedDB under the existing app database name."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Ensure the new Follow-up view is covered by the existing encryption/lock gating (no access while locked) by keeping it within the same post-unlock navigation flow."
+        },
+        {
+          "path": "frontend/src/features/followup/FollowUpPage.tsx",
+          "operation": "modify",
+          "description": "Add on-screen due/overdue indicators only (no notifications/reminders); ensure the page does not introduce any network calls and works purely from local IndexedDB."
+        },
+        {
+          "path": "frontend/src/lib/indexedDb.ts",
+          "operation": "modify",
+          "description": "Keep follow-up storage within the existing IndexedDB database name and ensure the added follow-ups store uses that same database (local-only)."
         }
       ]
     }
